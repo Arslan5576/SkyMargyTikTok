@@ -11,18 +11,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Theos via GH CLI
+      - name: Cache Theos
+        id: cache-theos
+        uses: actions/cache@v4
+        with:
+          path: ~/theos
+          key: theos-sdk-v1
+
+      - name: Install Theos Fast
+        if: steps.cache-theos.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh repo clone theos/theos $HOME/theos -- --recursive
+          gh repo clone theos/theos $HOME/theos -- --depth 1 --recursive --shallow-submodules
           gh repo clone theos/sdks $HOME/sdks-temp -- --depth 1
           mv $HOME/sdks-temp/*.sdk $HOME/theos/sdks/
 
       - name: Build Dylib
-        env:
-          THEOS: ${{ runner.home }}/theos
         run: |
+          export THEOS=$HOME/theos
           make
           mkdir -p output
           find .theos -name "*.dylib" -exec cp {} output/ \;
