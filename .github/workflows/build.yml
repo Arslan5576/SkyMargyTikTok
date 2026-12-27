@@ -34,6 +34,8 @@ jobs:
           make
           mkdir -p output
           find .theos -name "*.dylib" -exec cp {} output/ \;
+          codesign --remove-signature output/*.dylib || true
+          codesign --force --sign - output/*.dylib
 
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
