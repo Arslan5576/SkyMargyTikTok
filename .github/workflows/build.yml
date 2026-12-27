@@ -1,0 +1,33 @@
+name: Build Tweak Dylib
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com $HOME/theos
+          curl -LO https://github.com
+          unzip -q master.zip
+          mv sdks-master/*.sdk $HOME/theos/sdks/
+
+      - name: Build Dylib
+        env:
+          THEOS: ${{ runner.home }}/theos
+        run: |
+          make package FINALPACKAGE=1
+          mkdir -p output
+          find .theos -name "*.dylib" -exec cp {} output/ \;
+
+      - name: Upload Dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyMargyTikTok-dylib
+          path: output/*.dylib
