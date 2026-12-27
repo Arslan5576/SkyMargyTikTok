@@ -11,10 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Theos
-        uses: theos/theos-action@main
+      - name: Install Theos via GH CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh repo clone theos/theos $HOME/theos -- --recursive
+          gh repo clone theos/sdks $HOME/sdks-temp -- --depth 1
+          mv $HOME/sdks-temp/*.sdk $HOME/theos/sdks/
 
       - name: Build Dylib
+        env:
+          THEOS: ${{ runner.home }}/theos
         run: |
           make
           mkdir -p output
