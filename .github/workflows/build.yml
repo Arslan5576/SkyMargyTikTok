@@ -11,18 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Theos
-        run: |
-          git clone --recursive https://github.com $HOME/theos
-          curl -L https://github.com -o master.zip
-          unzip -q master.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
+      - name: Setup Theos
+        uses: theos/theos-action@main
 
       - name: Build Dylib
-        env:
-          THEOS: ${{ runner.home }}/theos
         run: |
-          make do
+          make
           mkdir -p output
           find .theos -name "*.dylib" -exec cp {} output/ \;
 
