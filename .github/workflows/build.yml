@@ -29,6 +29,7 @@ jobs:
 
       - name: Build Dylib
         run: |
+          brew install ldid
           export THEOS=$HOME/theos
           make
           mkdir -p output
